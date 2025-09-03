@@ -147,6 +147,16 @@ st.title("Conversor Ligamagic para Moxfield")
 
 st.write("Faça upload do seu arquivo CSV exportado do Ligamagic para convertê-lo para o formato de importação do Moxfield.")
 
+# Add the informative message here
+st.markdown("""
+**Informações Importantes:**
+*   Este conversor foca em manter o **Nome** e a **Quantidade** dos seus cards para facilitar a montagem de decks no Moxfield.
+*   As informações de **Edição** e se o card é **Foil** serão padronizadas ou perdidas no arquivo de saída.
+*   Coleções muito grandes podem levar alguns minutos para serem processadas devido às buscas no banco de dados do Scryfall.
+*   Cards que não puderam ser totalmente identificados no Scryfall estarão marcados com a tag "Review: Scryfall Match Failed" na coluna 'Tags' e podem precisar de ajuste manual no Moxfield.
+""")
+
+
 uploaded_file = st.file_uploader("Escolha um arquivo CSV", type="csv")
 
 if uploaded_file is not None:
@@ -163,11 +173,11 @@ if uploaded_file is not None:
             file_name="moxfield_import.csv",
             mime="text/csv"
         )
-        # Add the informative message here
-        st.markdown("""
-        **Informações Importantes:**
-        *   Este conversor foca em manter o **Nome** e a **Quantidade** dos seus cards para facilitar a montagem de decks no Moxfield.
-        *   As informações de **Edição** e se o card é **Foil** serão padronizadas ou perdidas no arquivo de saída.
-        *   Coleções muito grandes podem levar alguns minutos para serem processadas devido às buscas no banco de dados do Scryfall.
-        *   Cards que não puderam ser totalmente identificados no Scryfall estarão marcados com a tag "Review: Scryfall Match Failed" na coluna 'Tags' e podem precisar de ajuste manual no Moxfield.
-        """)
+        # The informative message was moved, so remove it from here
+        # st.markdown("""
+        # **Informações Importantes:**
+        # *   Este conversor foca em manter o **Nome** e a **Quantidade** dos seus cards para facilitar a montagem de decks no Moxfield.
+        # *   As informações de **Edição** e se o card é **Foil** serão padronizadas ou perdidas no arquivo de saída.
+        # *   Coleções muito grandes podem levar algum tempo para serem processadas devido às buscas no banco de dados do Scryfall.
+        # *   Cards que não puderam ser totalmente identificados no Scryfall estarão marcados com a tag "Review: Scryfall Match Failed" na coluna 'Tags' e podem precisar de ajuste manual no Moxfield.
+        # """)
