@@ -58,6 +58,12 @@ def converter_csv(uploaded_file):
     try:
         # Use StringIO to read the uploaded file with latin-1 encoding
         stringio = io.StringIO(uploaded_file.getvalue().decode('latin-1'))
+
+        # Count total lines for progress
+        stringio.seek(0) # Go to the start of the file
+        total_lines = sum(1 for line in stringio) - 1 # Subtract 1 for header
+        stringio.seek(0) # Go back to the start
+
         leitor_csv = csv.DictReader(stringio)
 
         # Prepare output in a StringIO buffer
@@ -70,8 +76,17 @@ def converter_csv(uploaded_file):
         escritor_csv = csv.DictWriter(output_stringio, fieldnames=cabecalhos_saida)
         escritor_csv.writeheader()
 
-        total_linhas = 0
+        total_linhas_processadas = 0
+        # Use a Streamlit empty container to update the status message
+        status_text = st.empty()
+
         for linha in leitor_csv:
+            total_linhas_processadas += 1
+            # Update progress
+            percentage_complete = int((total_linhas_processadas / total_lines) * 100)
+            status_text.info(f"Processando... {total_linhas_processadas}/{total_lines} cards ({percentage_complete}%)")
+
+
             try:
                 original_name = linha.get('Card (EN)', '')
                 cleaned_name = original_name
@@ -113,11 +128,13 @@ def converter_csv(uploaded_file):
 
 
                 escritor_csv.writerow(linha_convertida)
-                total_linhas += 1
+
 
             except Exception as e:
-                 st.error(f"Erro ao processar a linha {total_linhas + 1}: {linha}. Detalhe: {e}")
+                 st.error(f"Erro ao processar a linha {total_linhas_processadas}: {linha}. Detalhe: {e}")
 
+        # Update status to complete after the loop
+        status_text.info("Processamento concluído. Gerando arquivo...")
 
         return output_stringio.getvalue().encode('utf-8') # Return as bytes for download
 
@@ -146,4 +163,11 @@ if uploaded_file is not None:
             file_name="moxfield_import.csv",
             mime="text/csv"
         )
-        st.write("Importe este arquivo no Moxfield. Lembre-se de revisar cards com a tag 'Review: Scryfall Match Failed'.")
+        # Add the informative message here
+        st.markdown("""
+        **Informações Importantes:**
+        *   Este conversor foca em manter o **Nome** e a **Quantidade** dos seus cards para facilitar a montagem de decks no Moxfield.
+        *   As informações de **Edição** e se o card é **Foil** serão padronizadas ou perdidas no arquivo de saída.
+        *   Coleções muito grandes podem levar alguns minutos para serem processadas devido às buscas no banco de dados do Scryfall.
+        *   Cards que não puderam ser totalmente identificados no Scryfall estarão marcados com a tag "Review: Scryfall Match Failed" na coluna 'Tags' e podem precisar de ajuste manual no Moxfield.
+        """)
