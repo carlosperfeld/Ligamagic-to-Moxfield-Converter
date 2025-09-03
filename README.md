@@ -1,0 +1,1 @@
+# Ligamagic-to-Moxfield-Converter
